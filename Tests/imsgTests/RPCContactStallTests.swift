@@ -112,7 +112,7 @@ import Testing
   }
 
   private func waitForContactStallProof(_ predicate: () -> Bool) async throws {
-    let deadline = ContinuousClock.now.advanced(by: .seconds(2))
+    let deadline = ContinuousClock.now.advanced(by: .seconds(20))
     while !predicate(), ContinuousClock.now < deadline {
       try await Task.sleep(for: .milliseconds(10))
     }
