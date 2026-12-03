@@ -105,7 +105,7 @@ static NSDictionary *handleSendMessage(NSInteger requestId, NSDictionary *params
                 @"Could not resolve reply thread; message was not sent", @"not_started");
         }
         debugLog(@"handleSendMessage: parent=%@ threadId=%@",
-                 selectedMessageGuid, threadIdentifier ?: @"(none)");
+                 logRef(selectedMessageGuid), logRef(threadIdentifier));
     } else {
         clearThreadContextForChat(chat, nil);
     }

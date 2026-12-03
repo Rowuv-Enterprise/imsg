@@ -2,7 +2,7 @@
 
 static NSDictionary *handleStartTyping(NSInteger requestId, NSDictionary *params) {
     NSString *chatGuid = params[@"chatGuid"];
-    debugLog(@"handleStartTyping: chatGuid=%@", chatGuid);
+    debugLog(@"handleStartTyping: chatGuid=%@", logRef(chatGuid));
     if (!chatGuid.length) return errorResponse(requestId, @"Missing chatGuid");
     IMChat *chat = resolveChatByGuid(chatGuid);
     if (!chat) {
@@ -12,7 +12,7 @@ static NSDictionary *handleStartTyping(NSInteger requestId, NSDictionary *params
     BOOL beforeT = readLocalUserIsTyping(chat);
     @try { [chat setLocalUserIsTyping:YES]; }
     @catch (NSException *ex) {
-        debugLog(@"handleStartTyping: exception=%@", ex.reason);
+        debugLog(@"handleStartTyping: exception=%@", logReason(ex.reason));
         return errorResponse(requestId, ex.reason ?: @"failed");
     }
     BOOL afterT = readLocalUserIsTyping(chat);
@@ -23,13 +23,13 @@ static NSDictionary *handleStartTyping(NSInteger requestId, NSDictionary *params
 
 static NSDictionary *handleStopTyping(NSInteger requestId, NSDictionary *params) {
     NSString *chatGuid = params[@"chatGuid"];
-    debugLog(@"handleStopTyping: chatGuid=%@", chatGuid);
+    debugLog(@"handleStopTyping: chatGuid=%@", logRef(chatGuid));
     if (!chatGuid.length) return errorResponse(requestId, @"Missing chatGuid");
     IMChat *chat = resolveChatByGuid(chatGuid);
     if (!chat) return errorResponse(requestId, @"Chat not found");
     @try { [chat setLocalUserIsTyping:NO]; }
     @catch (NSException *ex) {
-        debugLog(@"handleStopTyping: exception=%@", ex.reason);
+        debugLog(@"handleStopTyping: exception=%@", logReason(ex.reason));
         return errorResponse(requestId, ex.reason ?: @"failed");
     }
     return successResponse(requestId, @{@"chatGuid": chatGuid, @"typing": @NO});

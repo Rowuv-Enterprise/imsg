@@ -50,7 +50,7 @@ static NSString *deriveThreadIdentifier(IMChat *chat, NSString *parentGuid,
     }
     if (!parent) {
         debugLog(@"deriveThreadIdentifier: parent did not load within 3s for %@",
-                 parentGuid);
+                 logRef(parentGuid));
         return nil;
     }
     if (outParentMessage) *outParentMessage = parent;
@@ -63,7 +63,7 @@ static NSString *deriveThreadIdentifier(IMChat *chat, NSString *parentGuid,
             safelyReadObjectSelector(parent, @selector(threadIdentifier));
         if (existingIdentifier.length > 0) {
             debugLog(@"deriveThreadIdentifier: parent=%@ existing=%@",
-                     parentGuid, existingIdentifier);
+                     logRef(parentGuid), logRef(existingIdentifier));
             return existingIdentifier;
         }
     }
@@ -112,7 +112,7 @@ static NSString *deriveThreadIdentifier(IMChat *chat, NSString *parentGuid,
     }
     NSString *result = fn(chatItem);
     debugLog(@"deriveThreadIdentifier: parent=%@ result=%@",
-             parentGuid, result ?: @"(nil)");
+             logRef(parentGuid), logRef(result));
     return result;
 }
 

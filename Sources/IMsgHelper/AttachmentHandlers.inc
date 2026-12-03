@@ -83,7 +83,7 @@ static NSDictionary *handleSendAttachment(NSInteger requestId, NSDictionary *par
                                                       &parentMessage,
                                                       &parentItem);
             debugLog(@"handleSendAttachment: parent=%@ threadId=%@",
-                     selectedMessageGuid, threadIdentifier ?: @"(none)");
+                     logRef(selectedMessageGuid), logRef(threadIdentifier));
         } else {
             clearThreadContextForChat(chat, nil);
         }

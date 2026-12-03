@@ -30,7 +30,7 @@ static void processV2InboxFile(NSString *uuid) {
         NSError *err = nil;
         NSData *body = [NSData dataWithContentsOfFile:claimPath options:0 error:&err];
         if (!body || err) {
-            NSLog(@"[imsg-bridge v2] Could not read %@: %@", claimPath, err);
+            NSLog(@"[imsg-bridge v2] Could not read %@: %@ %ld", claimPath, err.domain, (long)err.code);
             // Remove malformed file so we don't retry forever.
             [[NSFileManager defaultManager] removeItemAtPath:claimPath error:nil];
             return;

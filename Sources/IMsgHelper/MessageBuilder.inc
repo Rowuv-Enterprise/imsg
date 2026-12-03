@@ -187,7 +187,7 @@ static id buildIMMessage(NSAttributedString *body,
         SEL sel = @selector(initIMMessageWithSender:time:text:messageSubject:fileTransferGUIDs:flags:error:guid:subject:balloonBundleID:payloadData:expressiveSendStyleID:associatedMessageGUID:associatedMessageType:associatedMessageRange:messageSummaryInfo:);
         BOOL responds = [messageClass instancesRespondToSelector:sel];
         debugLog(@"buildIMMessage: reaction path; long-init responds=%d type=%lld guid=%@",
-                 responds, associatedMessageType, associatedMessageGuid);
+                 responds, associatedMessageType, logRef(associatedMessageGuid));
         id msg = [messageClass alloc];
         if ([msg respondsToSelector:sel]) {
             unsigned long long flags = flagsForAssociatedMessagePayload(subject,

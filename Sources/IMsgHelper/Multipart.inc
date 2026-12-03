@@ -127,7 +127,7 @@ static NSDictionary *handleSendMultipart(NSInteger requestId, NSDictionary *para
                                                       &parentMessage,
                                                       &parentItem);
             debugLog(@"handleSendMultipart: parent=%@ threadId=%@",
-                     selectedMessageGuid, threadIdentifier ?: @"(none)");
+                     logRef(selectedMessageGuid), logRef(threadIdentifier));
         } else {
             clearThreadContextForChat(chat, nil);
         }

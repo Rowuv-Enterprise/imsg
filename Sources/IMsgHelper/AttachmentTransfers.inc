@@ -157,7 +157,7 @@ static IMFileTransfer *prepareOutgoingTransfer(NSURL *originalURL, NSString *fil
             // unretained pointer that ARC may release before the next use.
             NSString *persistentPath = raw;
             debugLog(@"prepareOutgoingTransfer: persistentPath=%@ filename=%@",
-                     persistentPath ?: @"(nil)", fn);
+                     logRef(persistentPath), logRef(fn));
 
             NSError *legacyErr = nil;
             BOOL legacyStaged = NO;
@@ -227,13 +227,13 @@ static IMFileTransfer *prepareOutgoingTransfer(NSURL *originalURL, NSString *fil
                 // transfer pointing at its original localURL and let
                 // registerTransferWithDaemon: pick it up directly.
                 if (legacyErr) {
-                    debugLog(@"prepareOutgoingTransfer: legacy path %@ unusable (%@); "
+                    debugLog(@"prepareOutgoingTransfer: legacy path %@ unusable (%@ %ld); "
                              @"keeping original localURL=%@ for registerTransferWithDaemon",
-                             persistentPath ?: @"(nil)", legacyErr.localizedDescription,
-                             originalURL.path);
+                             logRef(persistentPath), legacyErr.domain, (long)legacyErr.code,
+                             logRef(originalURL.path));
                 } else {
                     debugLog(@"prepareOutgoingTransfer: no persistent path; keeping "
-                             @"original localURL=%@", originalURL.path);
+                             @"original localURL=%@", logRef(originalURL.path));
                 }
             }
         }

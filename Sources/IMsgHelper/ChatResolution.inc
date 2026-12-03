@@ -172,7 +172,7 @@ static id findChat(NSString *identifier) {
         if ([identifier containsString:@";"]) {
             chat = [registry performSelector:guidSel withObject:identifier];
             if (chat) {
-                NSLog(@"[imsg-bridge] Found chat via existingChatWithGUID: %@", identifier);
+                NSLog(@"[imsg-bridge] Found chat via existingChatWithGUID: %@", logRef(identifier));
                 return chat;
             }
         }
@@ -182,7 +182,7 @@ static id findChat(NSString *identifier) {
             NSString *fullGUID = [prefix stringByAppendingString:bareIdentifier];
             chat = [registry performSelector:guidSel withObject:fullGUID];
             if (chat) {
-                NSLog(@"[imsg-bridge] Found chat via existingChatWithGUID: %@", fullGUID);
+                NSLog(@"[imsg-bridge] Found chat via existingChatWithGUID: %@", logRef(fullGUID));
                 return chat;
             }
         }
@@ -193,13 +193,13 @@ static id findChat(NSString *identifier) {
     if ([registry respondsToSelector:identSel]) {
         chat = [registry performSelector:identSel withObject:identifier];
         if (chat) {
-            NSLog(@"[imsg-bridge] Found chat via existingChatWithChatIdentifier: %@", identifier);
+            NSLog(@"[imsg-bridge] Found chat via existingChatWithChatIdentifier: %@", logRef(identifier));
             return chat;
         }
         if (![bareIdentifier isEqualToString:identifier]) {
             chat = [registry performSelector:identSel withObject:bareIdentifier];
             if (chat) {
-                NSLog(@"[imsg-bridge] Found chat via existingChatWithChatIdentifier: %@", bareIdentifier);
+                NSLog(@"[imsg-bridge] Found chat via existingChatWithChatIdentifier: %@", logRef(bareIdentifier));
                 return chat;
             }
         }
@@ -214,7 +214,7 @@ static id findChat(NSString *identifier) {
             return nil;
         }
         NSLog(@"[imsg-bridge] Searching %lu chats for identifier: %@",
-              (unsigned long)allChats.count, identifier);
+              (unsigned long)allChats.count, logRef(identifier));
 
         // Normalize the search identifier for phone number matching
         NSString *normalizedIdentifier = nil;
@@ -238,7 +238,7 @@ static id findChat(NSString *identifier) {
                 NSString *chatGUID = [aChat performSelector:@selector(guid)];
                 if ([chatGUID isEqualToString:identifier] ||
                     [chatGUID isEqualToString:bareIdentifier]) {
-                    NSLog(@"[imsg-bridge] Found chat by GUID exact match: %@", chatGUID);
+                    NSLog(@"[imsg-bridge] Found chat by GUID exact match: %@", logRef(chatGUID));
                     return aChat;
                 }
             }
@@ -248,7 +248,7 @@ static id findChat(NSString *identifier) {
                 NSString *chatId = [aChat performSelector:@selector(chatIdentifier)];
                 if ([chatId isEqualToString:identifier] ||
                     [chatId isEqualToString:bareIdentifier]) {
-                    NSLog(@"[imsg-bridge] Found chat by chatIdentifier exact match: %@", chatId);
+                    NSLog(@"[imsg-bridge] Found chat by chatIdentifier exact match: %@", logRef(chatId));
                     return aChat;
                 }
             }
@@ -262,7 +262,7 @@ static id findChat(NSString *identifier) {
                         NSString *handleID = [handle performSelector:@selector(ID)];
                         if ([handleID isEqualToString:identifier] ||
                             [handleID isEqualToString:bareIdentifier]) {
-                            NSLog(@"[imsg-bridge] Found chat by participant exact match: %@", handleID);
+                            NSLog(@"[imsg-bridge] Found chat by participant exact match: %@", logRef(handleID));
                             return aChat;
                         }
                         // Normalized phone number match
@@ -278,7 +278,7 @@ static id findChat(NSString *identifier) {
                                 ([handleDigits hasSuffix:normalizedIdentifier] ||
                                  [normalizedIdentifier hasSuffix:handleDigits])) {
                                 NSLog(@"[imsg-bridge] Found chat by normalized phone match: %@ ~ %@",
-                                      handleID, identifier);
+                                      logRef(handleID), logRef(identifier));
                                 return aChat;
                             }
                         }
@@ -288,7 +288,7 @@ static id findChat(NSString *identifier) {
         }
     }
 
-    NSLog(@"[imsg-bridge] Chat not found for identifier: %@", identifier);
+    NSLog(@"[imsg-bridge] Chat not found for identifier: %@", logRef(identifier));
     return nil;
 }
 

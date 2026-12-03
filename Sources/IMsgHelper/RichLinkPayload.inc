@@ -45,7 +45,7 @@ static BOOL replaceURLPreviewImagesWithAttachmentSubstitute(LPLinkMetadata *meta
             if ([installed containsObject:substitute]) return YES;
         } @catch (NSException *ignored) {
             debugLog(@"rich-link: could not install image substitute: %@",
-                     ignored.reason ?: exception.reason ?: @"unknown");
+                     logReason(ignored.reason ?: exception.reason));
         }
     }
     return NO;

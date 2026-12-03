@@ -109,8 +109,7 @@ static NSDictionary *handleSendReaction(NSInteger requestId, NSDictionary *param
             }
 
             [sender performSelector:@selector(send)];
-            debugLog(@"handleSendReaction: emoji %@ dispatched (remove=%d)",
-                     emoji, removeEmoji);
+            debugLog(@"handleSendReaction: emoji dispatched (remove=%d)", removeEmoji);
             // IMTapbackSender dispatches the reaction without surfacing the
             // sent message's guid, and the older lastSentMessageGuid(chat)
             // helper is gone (native sends now carry their own identity). The
@@ -202,10 +201,10 @@ static NSDictionary *handleSendReaction(NSInteger requestId, NSDictionary *param
     // imagent silently dropped the reaction.
     NSDictionary *summary = @{ @"amc": @1,
                                @"ams": parentText ?: @"" };
-    debugLog(@"handleSendReaction: target=%@ type=%lld range={%lu,%lu} body=%@",
-             associatedRef, associatedType,
+    debugLog(@"handleSendReaction: target=%@ type=%lld range={%lu,%lu} bodyLength=%lu",
+             logRef(associatedRef), associatedType,
              (unsigned long)targetRange.location, (unsigned long)targetRange.length,
-             quoted);
+             (unsigned long)quoted.length);
 
     @try {
         id imMessage = buildIMMessage(body, nil, nil, nil,

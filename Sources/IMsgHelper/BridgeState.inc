@@ -21,6 +21,7 @@ static NSString *kEventsRotated = nil;// .imsg-events.jsonl.1
 // from outside the dylib painful. Append-only file in the sandbox container
 // gives us a stable channel that's readable from outside.
 static NSString *kDebugLogFile = nil; // .imsg-bridge.log
+static NSString *kDebugLogRotated = nil;
 
 static NSTimer *fileWatchTimer = nil;
 static NSTimer *rpcInboxTimer = nil;
@@ -37,6 +38,7 @@ static BOOL bridgeStandingBy = NO;
 static const NSTimeInterval kOwnershipRetryInterval = 1.0;
 
 static const NSUInteger kEventsRotateBytes = 1 * 1024 * 1024;
+static const NSUInteger kDebugLogRotateBytes = 5 * 1024 * 1024;
 static const NSTimeInterval kV2ClaimMaxAge = 10 * 60;
 
 static void initFilePaths(void) {
@@ -54,7 +56,40 @@ static void initFilePaths(void) {
         kEventsFile = [containerPath stringByAppendingPathComponent:@".imsg-events.jsonl"];
         kEventsRotated = [containerPath stringByAppendingPathComponent:@".imsg-events.jsonl.1"];
         kDebugLogFile = [containerPath stringByAppendingPathComponent:@".imsg-bridge.log"];
+        kDebugLogRotated = [containerPath stringByAppendingPathComponent:@".imsg-bridge.log.1"];
     }
+}
+
+static NSString *logRef(id value) {
+    if (value == nil) return @"(nil)";
+    if (![value isKindOfClass:[NSString class]]) return @"<value>";
+    NSString *text = value;
+    static NSRegularExpression *identifier;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        identifier = [NSRegularExpression regularExpressionWithPattern:
+            @"^(?:[a-z]{1,2}:)?(?:[0-9]+[:/])*"
+            @"[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
+                                                               options:0 error:nil];
+    });
+    if ([identifier firstMatchInString:text options:0 range:NSMakeRange(0, text.length)]) {
+        return text;
+    }
+    return [NSString stringWithFormat:@"<%lu chars>", (unsigned long)text.length];
+}
+
+static NSString *logReason(NSString *reason) {
+    if (![reason isKindOfClass:[NSString class]]) return @"(none)";
+    NSString *text = reason;
+    text = [text stringByReplacingOccurrencesOfString:@"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+"
+                                           withString:@"<address>"
+                                              options:NSRegularExpressionSearch
+                                                range:NSMakeRange(0, text.length)];
+    text = [text stringByReplacingOccurrencesOfString:@"\\+?[0-9]{5,}"
+                                           withString:@"<number>"
+                                              options:NSRegularExpressionSearch
+                                                range:NSMakeRange(0, text.length)];
+    return text.length > 200 ? [text substringToIndex:200] : text;
 }
 
 /// Append a line to `.imsg-bridge.log` inside the Messages container. NSLog
@@ -73,6 +108,12 @@ static void debugLog(NSString *fmt, ...) {
     dispatch_once(&once, ^{ fmtr = [NSISO8601DateFormatter new]; });
     NSString *line = [NSString stringWithFormat:@"%@ %@\n",
                       [fmtr stringFromDate:[NSDate date]], msg];
+    struct stat st;
+    if (kDebugLogRotated
+        && stat(kDebugLogFile.UTF8String, &st) == 0
+        && st.st_size >= (off_t)kDebugLogRotateBytes) {
+        rename(kDebugLogFile.UTF8String, kDebugLogRotated.UTF8String);
+    }
     FILE *fp = fopen(kDebugLogFile.UTF8String, "a");
     if (fp) { fputs(line.UTF8String, fp); fclose(fp); }
 }

@@ -3,7 +3,7 @@
 static NSDictionary* handleTyping(NSInteger requestId, NSDictionary *params) {
     NSString *handle = params[@"handle"];
     NSNumber *state = params[@"typing"] ?: params[@"state"];
-    debugLog(@"handleTyping: enter handle=%@ state=%@ params=%@", handle, state, params);
+    debugLog(@"handleTyping: enter handle=%@", logRef(handle));
 
     if (!handle) {
         return errorResponse(requestId, @"Missing required parameter: handle");
@@ -13,7 +13,7 @@ static NSDictionary* handleTyping(NSInteger requestId, NSDictionary *params) {
     id chat = findChat(handle);
 
     if (!chat) {
-        debugLog(@"handleTyping: chat not found for %@", handle);
+        debugLog(@"handleTyping: chat not found for %@", logRef(handle));
         return errorResponse(requestId,
             [NSString stringWithFormat:@"Chat not found: %@", handle]);
     }
@@ -56,11 +56,11 @@ static NSDictionary* handleTyping(NSInteger requestId, NSDictionary *params) {
 
         debugLog(@"handleTyping: chat class=%@ guid=%@ ident=%@ supportsTyping=%d alreadyTyping=%d "
                  @"acctService=%@ acctActive=%d acctConnected=%d target=%d",
-                 chatClass, chatGUID, chatIdent, supportsTyping, isCurrentlyTyping,
-                 acctService, acctActive, acctConnected, typing);
+                 chatClass, logRef(chatGUID), logRef(chatIdent), supportsTyping, isCurrentlyTyping,
+                 logRef(acctService), acctActive, acctConnected, typing);
 
         NSLog(@"[imsg-bridge] Chat found: class=%@, guid=%@, identifier=%@, supportsTyping=%@",
-              chatClass, chatGUID, chatIdent, supportsTyping ? @"YES" : @"NO");
+              chatClass, logRef(chatGUID), logRef(chatIdent), supportsTyping ? @"YES" : @"NO");
 
         SEL typingSel = @selector(setLocalUserIsTyping:);
         if ([chat respondsToSelector:typingSel]) {
@@ -90,7 +90,7 @@ static NSDictionary* handleTyping(NSInteger requestId, NSDictionary *params) {
                      typing, afterTyping, sendTs);
 
             NSLog(@"[imsg-bridge] Called setLocalUserIsTyping:%@ for %@",
-                  typing ? @"YES" : @"NO", handle);
+                  typing ? @"YES" : @"NO", logRef(handle));
             return successResponse(requestId, @{
                 @"handle": handle,
                 @"typing": @(typing)
@@ -100,7 +100,7 @@ static NSDictionary* handleTyping(NSInteger requestId, NSDictionary *params) {
         debugLog(@"handleTyping: setLocalUserIsTyping: not available on chat class=%@", chatClass);
         return errorResponse(requestId, @"setLocalUserIsTyping: method not available");
     } @catch (NSException *exception) {
-        debugLog(@"handleTyping: exception=%@", exception.reason);
+        debugLog(@"handleTyping: exception=%@", logReason(exception.reason));
         return errorResponse(requestId,
             [NSString stringWithFormat:@"Failed to set typing: %@", exception.reason]);
     }
@@ -108,7 +108,7 @@ static NSDictionary* handleTyping(NSInteger requestId, NSDictionary *params) {
 
 static NSDictionary* handleRead(NSInteger requestId, NSDictionary *params) {
     NSString *handle = params[@"handle"];
-    debugLog(@"handleRead: enter handle=%@ params=%@", handle, params);
+    debugLog(@"handleRead: enter handle=%@", logRef(handle));
 
     if (!handle) {
         return errorResponse(requestId, @"Missing required parameter: handle");
@@ -117,7 +117,7 @@ static NSDictionary* handleRead(NSInteger requestId, NSDictionary *params) {
     id chat = findChat(handle);
 
     if (!chat) {
-        debugLog(@"handleRead: chat not found for %@", handle);
+        debugLog(@"handleRead: chat not found for %@", logRef(handle));
         return errorResponse(requestId,
             [NSString stringWithFormat:@"Chat not found: %@", handle]);
     }
@@ -149,7 +149,7 @@ static NSDictionary* handleRead(NSInteger requestId, NSDictionary *params) {
             }
             debugLog(@"handleRead: markAllMessagesAsRead returned, unreadAfter=%lu hasUnreadAfter=%d",
                      (unsigned long)unreadAfter, hasUnreadAfter);
-            NSLog(@"[imsg-bridge] Marked all messages as read for %@", handle);
+            NSLog(@"[imsg-bridge] Marked all messages as read for %@", logRef(handle));
             return successResponse(requestId, @{
                 @"handle": handle,
                 @"marked_as_read": @YES
@@ -158,7 +158,7 @@ static NSDictionary* handleRead(NSInteger requestId, NSDictionary *params) {
             return errorResponse(requestId, @"markAllMessagesAsRead method not available");
         }
     } @catch (NSException *exception) {
-        debugLog(@"handleRead: exception=%@", exception.reason);
+        debugLog(@"handleRead: exception=%@", logReason(exception.reason));
         return errorResponse(requestId,
             [NSString stringWithFormat:@"Failed to mark as read: %@", exception.reason]);
     }

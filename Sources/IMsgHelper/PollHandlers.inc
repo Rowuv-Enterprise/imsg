@@ -62,7 +62,7 @@ static NSDictionary *handleSendPoll(NSInteger requestId, NSDictionary *params) {
         parentChatItem = loadParentFirstChatItem(selectedMessageGuid, NULL);
         threadOriginatorPart = threadOriginatorPartForChatItem(parentChatItem ?: parentItem);
         debugLog(@"handleSendPoll: parent=%@ threadId=%@",
-                 selectedMessageGuid, threadIdentifier ?: @"(none)");
+                 logRef(selectedMessageGuid), logRef(threadIdentifier));
         if (!threadIdentifier.length || !parentMessage || !parentItem) {
             return errorResponse(requestId,
                 [NSString stringWithFormat:
