@@ -9,8 +9,8 @@ permissions:
   contents: read
 
 env:
-  ENGINE_TAG: v0.15.10-rowuv.7
-  ENGINE_SHA: a0503d7df201758c754c942f2aa15876ea1d3b33
+  ENGINE_TAG: v0.15.10-rowuv.8
+  ENGINE_SHA: ef9b88b7ca101db42a496a47d5a1afbc1fa7ce66
 
 jobs:
   test:
